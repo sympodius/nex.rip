@@ -1,7 +1,7 @@
 # Build configuration (moved from the Netlify UI — this file now takes
 # precedence for the settings it defines).
 [build]
-  command = "node listensfetcher/dist/index.js && hugo --gc --minify && npm --version"
+  command = "node listensfetcher/dist/index.js || echo '⚠ Last.fm fetch failed — keeping previous data'; hugo --gc --minify && npm --version"
   publish = "public"
 
 # Persists the listensfetcher state between builds (see plugin README comments).

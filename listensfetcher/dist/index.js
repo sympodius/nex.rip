@@ -12,9 +12,14 @@ function getApiKey() {
   }
   return key;
 }
-var RETRYABLE_CODES = /* @__PURE__ */ new Set([16, 32]);
-var MAX_RETRIES = 3;
-var RETRY_DELAY_MS = 1e3;
+var RETRYABLE_CODES = /* @__PURE__ */ new Set([16, 29, 32]);
+// HTTP statuses worth retrying: Last.fm signals rate limiting with 403 (plus
+// the standard 429/408), and 5xx is a transient server-side hiccup. Other 4xx
+// (bad key, bad params) won't fix themselves mid-build, so they fail fast.
+var RETRYABLE_HTTP = /* @__PURE__ */ new Set([403, 408, 429, 500, 502, 503, 504]);
+var MAX_RETRIES = 4;
+var BACKOFF_BASE_MS = 1e3;
+var BACKOFF_MAX_MS = 15e3;
 function buildUrl(method, params) {
   const url = new URL(BASE_URL);
   url.searchParams.set("api_key", getApiKey());
@@ -25,16 +30,50 @@ function buildUrl(method, params) {
   }
   return url.toString();
 }
+// Exponential backoff with jitter: waits ~1s, ~2s, ~4s, ~8s (capped at
+// BACKOFF_MAX_MS), each randomly jittered in [exp/2, exp) so repeated
+// throttled requests don't all retry in lockstep.
+function backoffDelay(attempt) {
+  const exp = Math.min(BACKOFF_MAX_MS, BACKOFF_BASE_MS * 2 ** attempt);
+  return exp / 2 + Math.random() * (exp / 2);
+}
+// Extract a short human-readable detail from a failed response body, if it
+// has one (e.g. {"error":33,"message":"Pro Required ..."}), so build logs
+// show the real reason instead of a bare status code.
+async function responseDetail(response) {
+  try {
+    const text = (await response.text()).trim();
+    if (!text) {
+      return "";
+    }
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && typeof parsed.message === "string") {
+        return parsed.error !== undefined ? `error ${parsed.error}: ${parsed.message}` : parsed.message;
+      }
+    } catch {
+    }
+    return text.slice(0, 200);
+  } catch {
+    return "";
+  }
+}
 async function request(method, params, parse) {
   let lastError = null;
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     if (attempt > 0) {
-      await sleep(RETRY_DELAY_MS);
+      await sleep(backoffDelay(attempt - 1));
     }
     const url = buildUrl(method, params);
     const response = await fetch(url);
     if (!response.ok) {
-      lastError = new Error(`HTTP ${response.status} from Last.fm API`);
+      const detail = await responseDetail(response);
+      lastError = new Error(
+        `HTTP ${response.status} from Last.fm API${detail ? ` (${detail})` : ""}`
+      );
+      if (!RETRYABLE_HTTP.has(response.status)) {
+        throw lastError;
+      }
       continue;
     }
     const data = await response.json();
