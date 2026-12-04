@@ -27,7 +27,7 @@ tags:
 draft: false
 ---
 
-***Last updated: 18th November 2026***
+***Last updated: 4th December 2026***
 
 {{< banner src="images/post-cover.png" alt="A cyan digital sine wave becoming a warm, distorted orange wave as it passes through seven Analog Obsession plugin modules. Credit: John Urquhart Ferguson" >}}
 
@@ -72,6 +72,7 @@ I've tried to keep similar plugins grouped together so that they're easier to br
 |[BUSTERse](https://www.patreon.com/analogobsession/posts/busterse-42658623)     |Solid State Logic Bus Compressor [VCA]                                                              |
 |[COMPER](https://www.patreon.com/analogobsession/posts/comper-74729047)         |Analog Obsession Original VCA, FET and OPTO Blended Compressor [VCA/FET/OPTO]                       |
 |[dBComp](https://www.patreon.com/analogobsession/posts/dbcomp-56933944)         |dbx 160 Compressor [VCA]                                                                            |
+|[DBridge](https://www.patreon.com/analogobsession/posts/dbridge-177135976)      |Neve 33609 Compressor [Diode Bridge]                                                                |
 |[DiodeCrush](https://www.patreon.com/analogobsession/posts/diodecrush-171393011)|Analog Obsession Original 'Diode-Bridge Style' Heavy Crush Compressor [Diode Bridge]                |
 |[EDComp](https://www.patreon.com/analogobsession/posts/edcomp-129902016)        |Analog Obsession Original Pre-Emphasis/De-Emphasis Compressor [Digital]                             |
 |[FetCB](https://www.patreon.com/analogobsession/posts/fetcb-92444426)           |Trident Audio CB9146 Compressor [FET]                                                               |
